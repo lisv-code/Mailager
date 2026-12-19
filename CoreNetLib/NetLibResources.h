@@ -4,6 +4,7 @@
 
 namespace NetLibResources
 {
+	const char* get_version();
 	void global_init();
 	void global_free();
 

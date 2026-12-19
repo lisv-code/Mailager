@@ -10,7 +10,7 @@ class UiHelper {
 	UiHelper();
 	~UiHelper();
 public:
+	static const char* GetVersion();
 	static void Init();
-
 	static void InitDialog(wxTopLevelWindowBase* window);
 };

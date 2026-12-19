@@ -4,9 +4,10 @@
 
 class WebViewHandler_Null : public wxWebViewHandler
 {
-	LisLog::ILogger* logger = LisLog::Logger::GetInstance();
-	bool* queryFlag;
 public:
-	WebViewHandler_Null(const wxString& scheme, bool* is_queried_flag);
+	WebViewHandler_Null(const wxString& scheme);
 	virtual wxFSFile* GetFile(const wxString& uri) override;
+
+private:
+	LisLog::ILogger* logger = LisLog::Logger::GetInstance();
 };

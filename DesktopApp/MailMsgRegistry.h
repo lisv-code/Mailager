@@ -24,7 +24,7 @@ public:
 	typedef std::list<std::shared_ptr<MailMsgFile>> FilesContainer;
 	typedef FilesContainer::const_iterator FilesIterator;
 
-	struct FileDataView {
+	struct FileDataView { // Supposed to be a short-term handle. Free it ASAP to release the lock
 		int Status;
 		FilesIterator Begin, End;
 		std::unique_lock<std::mutex> Lock;
@@ -47,6 +47,7 @@ public:
 	bool RemoveGroup(GrpId grp_id);
 
 private:
+	// TODO: Readers–writer locks: shared access for read, but exclusive when a writer involved
 	struct GrpDataItem {
 		std::mutex GrpSync;
 		FilesContainer MsgFiles;

@@ -6,9 +6,11 @@
 #else
 // #include <wx/gtk/webview_webkit.h> // <wx/osx/webview_webkit.h>
 #endif
-#include "../../CoreAppLib/AppDef.h"
-#include "../SysHelper.h"
+#include "../../../CoreAppLib/AppDef.h"
+#include "../../SysHelper.h"
+#include "../UrlScheme/UrlSchemeDef.h"
 #include "WebViewHandler_Cid.h"
+#include "WebViewHandler_Inet.h"
 #include "WebViewHandler_Null.h"
 
 namespace WebContentViewer_Imp
@@ -21,7 +23,6 @@ using namespace WebContentViewer_Imp;
 WebContentViewer::WebContentViewer()
 {
 	viewCtrl = nullptr;
-	hasExternalImages = false;
 }
 
 WebContentViewer::~WebContentViewer()
@@ -66,12 +67,13 @@ wxWindow* WebContentViewer::InitView(wxWindow* parent, wxWindow* container)
 			parent->Bind(wxEVT_WEBVIEW_NEWWINDOW, &WebContentViewer::OnWebViewNewWindow, this, viewCtrl->GetId());
 
 			// TODO: Likely, user should decide if external resources can be loaded,
-			// but now try to disable any external content load
+			// but now try to prevent any external content download
 			// WARNING: on MacOS RegisterHandler has to be called before Create (two-step creation is required)
-			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Null("http", &hasExternalImages)));
-			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Null("https", &hasExternalImages)));
-			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Null("file", &hasExternalImages)));
-			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Null("ftp", &hasExternalImages)));
+			auto extResQryCallback = [this](const char* uri) { extResMgr.AddResource(uri); };
+			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Inet(UriScheme_Https, extResQryCallback)));
+			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Inet(UriScheme_Http, extResQryCallback)));
+			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Inet(UriScheme_Ftp, extResQryCallback)));
+			viewCtrl->RegisterHandler(wxSharedPtr<wxWebViewHandler>(new WebViewHandler_Null("file")));
 		}
 		else {
 			logger->LogTxt(LisLog::llError, Log_Scope " intialization failed.");
@@ -83,7 +85,7 @@ wxWindow* WebContentViewer::InitView(wxWindow* parent, wxWindow* container)
 	return viewCtrl;
 }
 
-bool WebContentViewer::SetContentDataProvider(ContentDataProvider proc)
+bool WebContentViewer::SetEmbeddedContentDataProvider(ContentDataProvider proc)
 {
 	if (viewCtrl) {
 		// WARNING: on MacOS RegisterHandler has to be called before Create
@@ -94,9 +96,10 @@ bool WebContentViewer::SetContentDataProvider(ContentDataProvider proc)
 	return false;
 }
 
-bool WebContentViewer::SetContent(const wxChar* content)
+bool WebContentViewer::SetContent(const wxChar* content, bool load_ext_res)
 {
-	hasExternalImages = false;
+	extResMgr.ClearResources();
+	extResMgr.SetDownloadState(load_ext_res);
 	if (viewCtrl) viewCtrl->SetPage(content, "");
 	return viewCtrl != nullptr;
 }
@@ -110,9 +113,19 @@ bool WebContentViewer::ReloadContent()
 	return false;
 }
 
-bool WebContentViewer::GetHasExternalImages()
+size_t WebContentViewer::GetExternalResourcesCount()
 {
-	return hasExternalImages;
+	return extResMgr.GetResourceCount(false);
+}
+
+int WebContentViewer::GetExternalResourcesDownloadState()
+{
+	return extResMgr.GetDownloadState();
+}
+
+int WebContentViewer::EnableExternalResourcesDownload()
+{
+	return extResMgr.SetDownloadState(true);
 }
 
 void WebContentViewer::OpenUrl(const wxString& url)

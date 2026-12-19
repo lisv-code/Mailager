@@ -16,6 +16,11 @@ namespace NetLibResources_Imp
 using namespace NetLibResources_Imp;
 using namespace LisLog;
 
+const char* NetLibResources::get_version()
+{
+	return "cURL " LIBCURL_VERSION;
+}
+
 void NetLibResources::global_init()
 {
 	std::lock_guard<std::mutex> lock(NetLibUsageGlobalMutex);

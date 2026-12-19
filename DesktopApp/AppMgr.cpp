@@ -1,4 +1,4 @@
-﻿#include "AppMgr.h"
+#include "AppMgr.h"
 #include <wx/stdpaths.h>
 #include <wx/filefn.h>
 #include <wx/fileconf.h>
@@ -6,11 +6,13 @@
 #include <wx/msgdlg.h>
 #include "Resource.h"
 #include <LisCommon/Logger.h>
+#include "../CoreNetLib/NetLibResources.h"
 #include "../CoreAppLib/AppDef.h"
 #include "../CoreAppLib/AppResCodes.h"
 #include "../CoreAppLib/AccountConfig.h"
 #include "../CoreAppLib/OAuth2Config.h"
 #include "AppCfg.h"
+#include "UiHelper.h"
 #include "Version.h"
 
 #define AppLogFileNamePrefix "dsp"
@@ -97,7 +99,7 @@ int ApplicationManager_Imp::init_logger(long default_log_level)
 #ifdef NDEBUG
 		default_log_level = LisLog::LogLevel::llInfo;
 #else
-		default_log_level = LisLog::LogLevel::llTrace;
+		default_log_level = LisLog::LogLevel::llDebug;
 #endif
 	}
 
@@ -129,8 +131,11 @@ void ApplicationManager_Imp::log_app_version(LisLog::ILogger* logger)
 {
 	logger->LogFmt(LisLog::llInfo, Log_Scope " application version %s, %i-bit.",
 		APP_VERSION, APP_BITNESS);
-	// TODO: log application build additional info as platform/bitness
 #ifndef NDEBUG
 	logger->LogFmt(LisLog::llInfo, Log_Scope " running DEBUG build %s %s.", BUILD_DATE, BUILD_TIME);
 #endif
+	logger->LogFmt(LisLog::llDebug, Log_Scope " UI library: %s.",
+		UiHelper::GetVersion());
+	logger->LogFmt(LisLog::llDebug, Log_Scope " Network library: %s.",
+		NetLibResources::get_version());
 }

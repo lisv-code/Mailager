@@ -1,7 +1,8 @@
 #include "UrlSchemeHandler_Inet.h"
 #include <istream>
-#include "ExtResMgr.h"
-#include "../../wxWidgetsX/stream_adapter.h"
+#include "../ExtRes/ExtResProvider.h"
+#include "../../../wxWidgetsX/stream_adapter.h"
+#include "UrlSchemeDef.h"
 
 namespace {
 	static const wxString UrlSchemes[3] = { UriScheme_Ftp, UriScheme_Http, UriScheme_Https };
@@ -23,8 +24,14 @@ bool UrlSchemeHandler_Inet::CanOpen(const wxString& location)
 
 wxFSFile* UrlSchemeHandler_Inet::OpenFile(wxFileSystem& fs, const wxString& location)
 {
+	return OpenFile(location, true);
+}
+
+wxFSFile* UrlSchemeHandler_Inet::OpenFile(const wxString& location, bool need_download)
+{
 	std::istream* stm_ref = nullptr;
-	auto result = ExtResMgr::GetInstance()->GetResourceData(location, &stm_ref, false);
+	auto result = ExtResProvider::GetInstance()->GetResourceData(location, &stm_ref,
+		need_download ? ExtResProvider::dgtDownloadNow : ExtResProvider::dgtWaitForResult);
 
 	if (result && stm_ref && !stm_ref->fail()) {
 		return new wxFSFile(

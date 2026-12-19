@@ -1,11 +1,6 @@
 #pragma once
 #include <wx/filesys.h>
-#include "ContentViewer.h"
-
-#define UriScheme_ContentId "cid"
-// RFC 2392
-// URL syntax: cid:<content-id>
-// maybe makes sense to support also: mid:<message-id>[/<content-id>]
+#include "../ContentViewer.h"
 
 class UrlSchemeHandler_Cid : public wxFileSystemHandler
 {

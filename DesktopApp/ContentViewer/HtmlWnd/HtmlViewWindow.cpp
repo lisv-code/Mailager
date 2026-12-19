@@ -2,11 +2,11 @@
 #include <wx/msgdlg.h>
 #include <wx/uri.h>
 #include <LisCommon/StrUtils.h>
-#include "../../CoreAppLib/AppDef.h"
-#include "../SysHelper.h"
-#include "ExtResMgr.h"
-#include "UrlSchemeHandler_Cid.h"
-#include "UrlSchemeHandler_Inet.h"
+#include "../../../CoreAppLib/AppDef.h"
+#include "../../SysHelper.h"
+#include "../ExtRes/ExtResHelper.h"
+#include "../UrlScheme/UrlSchemeDef.h"
+#include "../UrlScheme/UrlSchemeHandler_Inet.h"
 
 namespace HtmlViewWindow_Imp
 {
@@ -16,11 +16,11 @@ namespace HtmlViewWindow_Imp
 }
 using namespace HtmlViewWindow_Imp;
 
-HtmlViewWindow::HtmlViewWindow(wxWindow* parent, wxWindowID id, const char* scheme_prefix)
+HtmlViewWindow::HtmlViewWindow(wxWindow* parent, wxWindowID id, const char* cid_scheme_prefix, ExtResMgr* ext_res_mgr)
 	: wxHtmlWindow(parent, id)
 {
-	isExtDownload = false;
-	schemePrefix = scheme_prefix;
+	cidSchemePrefix = cid_scheme_prefix;
+	extResMgr = ext_res_mgr;
 }
 
 void HtmlViewWindow::OnLinkClicked(const wxHtmlLinkInfo& link)
@@ -44,8 +44,8 @@ wxHtmlOpeningStatus HtmlViewWindow::OnOpeningURL(
 	auto result = wxHTML_BLOCK;
 	logger->LogFmt(LisLog::llTrace, Log_Scope " opening URL: %i %s", (int)type, (char*)url.char_str());
 	if (wxHTML_URL_IMAGE == type) {
-		wxString norm_url(ExtResMgr::SanitizeUrl(url));
-		if (norm_url.Left(schemePrefix.size()).IsSameAs(schemePrefix, false)) {
+		wxString norm_url(ExtResHelper::SanitizeUrl(url));
+		if (norm_url.Left(cidSchemePrefix.size()).IsSameAs(cidSchemePrefix, false)) {
 			// URL has specific scheme prefix: allow to process by default handler (UrlSchemeHandler_Cid)
 			result = wxHTML_OPEN;
 		} else {
@@ -55,36 +55,21 @@ wxHtmlOpeningStatus HtmlViewWindow::OnOpeningURL(
 				result = wxHTML_OPEN;
 			} else if (LisStr::StrIStr(uri_scheme, _T(UriScheme_ContentId))) {
 				// CID scheme: insert the scheme prefix and redirect to further processing
-				(*redirect) = schemePrefix + norm_url;
+				(*redirect) = cidSchemePrefix + norm_url;
 				result = wxHTML_REDIRECT;
 			} else if (UrlSchemeHandler_Inet::CanOpenUrl(norm_url)) {
-				// I-net URL: allow to process if downloaded, else add to the list
+				// I-net URL: allow to process if cached (already downloaded), else add to the list
 				// TODO: detect tracking links and omit them (? introduce server blacklist)
-				if (isExtDownload || ExtResMgr::GetInstance()->GetResourceData(norm_url, nullptr, true)) {
+				if ((extResMgr->GetDownloadState() >= 0) || extResMgr->CheckResource(norm_url))
+				{
 					if (norm_url == url) result = wxHTML_OPEN;
 					else {
 						(*redirect) = norm_url; // Use sanitized URL to process
 						result = wxHTML_REDIRECT;
 					}
-				} else status.ExternalImages.push_back(norm_url);
+				} else extResMgr->AddResource(norm_url);
 			}
 		}
 	}
 	return result;
-}
-
-HtmlViewStatus* HtmlViewWindow::GetStatus()
-{
-	return &status;
-}
-
-bool HtmlViewWindow::GetExtDownload()
-{
-	return isExtDownload;
-}
-
-bool HtmlViewWindow::SetExtDownload(bool is_allowed)
-{
-	isExtDownload = is_allowed;
-	return true;
 }

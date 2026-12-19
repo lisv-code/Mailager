@@ -7,8 +7,8 @@
 #include "../../CoreMailLib/MimeParser.h"
 #include "../../CoreMailLib/MimeMessageDef.h"
 #include "../AppCfg.h"
-#include "../ContentViewer/HtmlContentViewer.h"
-#include "../ContentViewer/WebContentViewer.h"
+#include "../ContentViewer/HtmlWnd/HtmlContentViewer.h"
+#include "../ContentViewer/WebView/WebContentViewer.h"
 #include "../SysHelper.h"
 
 namespace MailMsgViewer_Def
@@ -48,7 +48,6 @@ int MailMsgViewer::OnMailMsgFileChanged(MailMsgFile* prev_value)
 
 	RefreshHeaderView();
 
-	contentViewer->SetExtResourcesDownload(false);
 	RefreshView(true);
 
 	return 0;
@@ -100,8 +99,8 @@ void MailMsgViewer::InitContentViewer(int content_viewer_type)
 		pnlContentViewerPlaceholder->Destroy(); // Free unneeded resources
 		pnlContentViewerPlaceholder = nullptr;
 
-		contentViewer->SetContentDataProvider(
-			std::bind(&MailMsgViewer::ContentEmbeddedDataProvider, this, std::placeholders::_1));
+		contentViewer->SetEmbeddedContentDataProvider(
+			std::bind(&MailMsgViewer::EmbeddedContentDataProvider_MimeNodeByContentId, this, std::placeholders::_1));
 	}
 }
 
@@ -182,7 +181,7 @@ wxString MailMsgViewer::ComposeTextViewContent(const MimeNode* node)
 	return result;
 }
 
-ContentViewer::ContentData MailMsgViewer::ContentEmbeddedDataProvider(const TCHAR* id)
+ContentViewer::ContentData MailMsgViewer::EmbeddedContentDataProvider_MimeNodeByContentId(const TCHAR* id)
 {
 	ContentViewer::ContentData result { std::string(), nullptr };
 	for (const auto& item : nodeStruct) {
@@ -210,20 +209,29 @@ int MailMsgViewer::RefreshView(bool update_content)
 	if (update_content)
 		contentViewer->SetContent(isViewMsgStruct
 			? ComposeStructViewContent(structInfo, mailMsgFile->GetFilePath())
-			: ComposeTextViewContent(FindRootViewNode()));
+			: ComposeTextViewContent(FindRootViewNode()),
+			false);
 	else
 		contentViewer->ReloadContent();
-
-	pnlExtDownload->Show(contentViewer->GetHasExternalImages()
-		&& !contentViewer->GetExtResourcesDownload());
-	pnlExtDownload->GetParent()->Layout();
+	SetupExtResDownloadPanel();
 
 	return 0;
 }
 
+void MailMsgViewer::SetupExtResDownloadPanel()
+{
+	bool is_visible = contentViewer->GetExternalResourcesCount() > 0;
+	if (is_visible) {
+		auto ext_res_state = contentViewer->GetExternalResourcesDownloadState();
+		// TODO: set UI state - NEED_DOWNLOAD or IS_DOWNLOADING
+	}
+	pnlExtDownload->Show(is_visible);
+	pnlExtDownload->GetParent()->Layout();
+}
+
 void MailMsgViewer::btnDownloadImages_OnButtonClick(wxCommandEvent& event)
 {
-	if (contentViewer && contentViewer->SetExtResourcesDownload(true)) {
+	if (contentViewer && contentViewer->EnableExternalResourcesDownload()) {
 		wxBeginBusyCursor();
 		RefreshView(false);
 		wxEndBusyCursor();

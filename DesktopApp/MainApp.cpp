@@ -12,6 +12,9 @@ class MainApp: public wxApp
 public:
 	virtual bool OnInit() override
 	{
+#if wxCHECK_VERSION(3, 3, 0)
+		SetAppearance(Appearance::System);
+#endif
 		int res = AppMgr.InitResources();
 		//this->Connect(wxEVT_ACTIVATE_APP, wxActivateEventHandler(MainApp::MainApp_OnActivateApp));
 		if (res >= 0) {

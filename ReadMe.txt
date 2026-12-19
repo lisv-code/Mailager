@@ -11,7 +11,8 @@ MIT License
 
 - wxWidgets https://www.wxwidgets.org/
 wxWindows Library Licence (LGPL-like, but derived works in binary form may be distributed on the user's own terms)
-https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.9/wxWidgets-3.2.9.7z
+https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.12/wxWidgets-3.2.12.7z
+https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.7z
 
 - libcurl https://curl.se/libcurl/
 curl license (MIT-like)

@@ -30,7 +30,7 @@ int MailSyncMgr::StartMailRecv(GrpId grp_id, FileConsumer file_consumer)
 	auto proc = std::bind(&MailSyncMgr::MailRecvProc, std::placeholders::_1, std::placeholders::_2);
 	auto data = new MailSyncProcRecvParam{ { logger, grp_id, AuthFacade },
 		TempDataDir, UserDataDir, file_consumer }; // Must be disposed by the task processor
-	auto fin_callback = [grp_id, this](LisThread::TaskProcResult proc_result) {
+	auto fin_callback = [grp_id, this](const std::string task_id, const int proc_result) {
 		MailSyncMgr_EventData evt_prm(grp_id, proc_result);
 		this->RaiseEvent(MailSyncMgr_EventType::RecvFinished, evt_prm);
 		logger->LogFmt(llInfo, Log_Scope " acc#%i Mail recv finished, result: %i.", grp_id, proc_result);
@@ -45,7 +45,7 @@ int MailSyncMgr::StartMailSend(GrpId grp_id, FileProvider file_provider)
 {
 	auto proc = std::bind(&MailSyncMgr::MailSendProc, std::placeholders::_1, std::placeholders::_2);
 	auto data = new MailSyncProcSendParam{ { logger, grp_id, AuthFacade }, file_provider }; // Must be disposed by the task processor
-	auto fin_callback = [grp_id, this](LisThread::TaskProcResult proc_result) {
+	auto fin_callback = [grp_id, this](const std::string task_id, const int proc_result) {
 		MailSyncMgr_EventData evt_prm(grp_id, proc_result);
 		this->RaiseEvent(MailSyncMgr_EventType::SendFinished, evt_prm);
 		logger->LogFmt(llInfo, Log_Scope " acc#%i Mail send finished, result: %i.", grp_id, proc_result);

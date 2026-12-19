@@ -32,6 +32,11 @@ UiHelper::UiHelper() { }
 
 UiHelper::~UiHelper() { }
 
+const char* UiHelper::GetVersion()
+{
+	return "wxWidgets "	wxVERSION_NUM_DOT_STRING;
+}
+
 void UiHelper::Init()
 {
 	wxArtProvider::Push(new ArtProviderX1());

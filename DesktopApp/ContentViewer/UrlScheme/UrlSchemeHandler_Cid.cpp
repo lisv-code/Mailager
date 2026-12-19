@@ -1,7 +1,8 @@
 #include "UrlSchemeHandler_Cid.h"
 #include <algorithm>
 #include <wx/uri.h>
-#include "../../wxWidgetsX/stream_adapter.h"
+#include "../../../wxWidgetsX/stream_adapter.h"
+#include "UrlSchemeDef.h"
 
 UrlSchemeHandler_Cid::UrlSchemeHandler_Cid(ContentViewer::ContentDataProvider data_provider,
 	const char* scheme_prefix)

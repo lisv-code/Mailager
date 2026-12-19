@@ -27,6 +27,10 @@ union MailMsgFile_EventData {
 };
 typedef EventDispatcherBase<MailMsgFile, MailMsgFile_EventType, const MailMsgFile_EventData&> MailMsgFile_EvtDisp;
 
+#ifdef _WINBASE_
+#undef DeleteFile // WinBase.h makes a mess with the name
+#endif
+
 /// <summary>
 /// Mail message basic metadata container, data access and mail operations
 /// </summary>

@@ -27,7 +27,7 @@
 
 #define AppDef_LogDirName "logs"
 
-#define AppDef_NetDefaultUserAgent "Mozilla/5.0 (compatible; " AppDef_Title "/0.1) Gecko/20100101 curl/8.6.0"
+#define AppDef_NetDefaultUserAgent "Mozilla/5.0 (compatible; " AppDef_Title "/0.1) Gecko/20100101 curl/8.16.0"
 
 #define AppDef_PswdStoreGroup AppDef_Author "_" AppDef_Title
 

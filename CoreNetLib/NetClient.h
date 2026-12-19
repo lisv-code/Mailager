@@ -7,6 +7,30 @@ class NetClient
 {
 public:
 	typedef int (*DataWriteCallback)(const char* data, size_t size, void* user_param);
+
+	NetClient();
+	NetClient(const NetClient& src) = delete;
+	NetClient(NetClient&& src) noexcept;
+	virtual ~NetClient();
+
+	long GetDefaultTimeout();
+	void SetDefaultTimeout(long timeout_ms);
+
+	int Open(const char* url);
+	void Close();
+
+	int Send(const char* data, size_t size);
+	int Recv(DataWriteCallback callback_func, void* user_param);
+	int Recv(char* buffer, size_t buffer_size, size_t& size_read);
+	int Recv(std::ostream& stream);
+
+	int Exec(DataWriteCallback callback_func, void* user_param,
+		const char* url, const char* post_fields);
+	int Exec(char* out_buffer, size_t buffer_size, size_t& size_read,
+		const char* url, const char* post_fields);
+	int Exec(std::ostream& out_stream,
+		const char* url, const char* post_fields);
+
 private:
 	LisLog::ILogger* logger = LisLog::Logger::GetInstance();
 	CURL* hConnection;
@@ -32,27 +56,4 @@ private:
 	friend int curl_debug_function(CURL* handle, curl_infotype type, char* data, size_t size, void* userptr);
 	friend size_t curl_write_data(char* ptr, size_t size, size_t nmemb, void* userdata);
 	friend int net_client_data_write(TDataDest dest, char* data, size_t size, LisLog::ILogger* logger);
-public:
-	NetClient();
-	NetClient(const NetClient& src) = delete;
-	NetClient(NetClient&& src) noexcept;
-	virtual ~NetClient();
-
-	long GetDefaultTimeout();
-	void SetDefaultTimeout(long timeout_ms);
-
-	int Open(const char* url);
-	void Close();
-
-	int Send(const char* data, size_t size);
-	int Recv(DataWriteCallback callback_func, void* user_param);
-	int Recv(char* buffer, size_t buffer_size, size_t& size_read);
-	int Recv(std::ostream& stream);
-
-	int Exec(DataWriteCallback callback_func, void* user_param,
-		const char* url, const char* post_fields);
-	int Exec(char* out_buffer, size_t buffer_size, size_t& size_read,
-		const char* url, const char* post_fields);
-	int Exec(std::ostream& out_stream,
-		const char* url, const char* post_fields);
 };

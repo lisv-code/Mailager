@@ -1,7 +1,7 @@
 #pragma once
 #include <wx/webview.h>
-#include "ContentViewer.h"
-#include "UrlSchemeHandler_Cid.h"
+#include "../ContentViewer.h"
+#include "../UrlScheme/UrlSchemeHandler_Cid.h"
 
 class WebViewHandler_Cid : public wxWebViewHandler
 {

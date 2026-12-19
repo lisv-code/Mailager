@@ -28,8 +28,9 @@ class MailMsgViewer : public MailMsgViewerUI, public MailMsgFileView
 	MimeNode* FindRootViewNode();
 	static wxString ComposeStructViewContent(const wxString& struct_info, const FILE_PATH_CHAR* msg_file_path);
 	static wxString ComposeTextViewContent(const MimeNode* node);
-	ContentViewer::ContentData ContentEmbeddedDataProvider(const TCHAR* id);
+	ContentViewer::ContentData EmbeddedContentDataProvider_MimeNodeByContentId(const TCHAR* id);
 	int RefreshView(bool update_content);
+	void SetupExtResDownloadPanel();
 
 	//****** MailMsgViewerUI override ******
 	virtual void toolSwitchContentView_OnToolClicked(wxCommandEvent& event) override;

@@ -2,6 +2,7 @@
 #include <deque>
 #include <wx/html/htmlwin.h>
 #include <LisCommon/Logger.h>
+#include "../ExtRes/ExtResMgr.h"
 
 struct HtmlViewStatus
 {
@@ -11,16 +12,14 @@ struct HtmlViewStatus
 
 class HtmlViewWindow : public wxHtmlWindow
 {
-	LisLog::ILogger* logger = LisLog::Logger::GetInstance();
-	wxString schemePrefix;
-	mutable HtmlViewStatus status;
-	bool isExtDownload;
 public:
-	HtmlViewWindow(wxWindow* parent, wxWindowID id, const char* scheme_prefix);
+	HtmlViewWindow(wxWindow* parent, wxWindowID id, const char* cid_scheme_prefix, ExtResMgr* ext_res_mgr);
 	virtual void OnLinkClicked(const wxHtmlLinkInfo& link) override;
 	virtual wxHtmlOpeningStatus OnOpeningURL(
 		wxHtmlURLType type, const wxString& url, wxString* redirect) const override;
-	HtmlViewStatus* GetStatus();
-	bool GetExtDownload();
-	bool SetExtDownload(bool is_allowed);
+
+private:
+	LisLog::ILogger* logger = LisLog::Logger::GetInstance();
+	wxString cidSchemePrefix;
+	ExtResMgr* extResMgr;
 };

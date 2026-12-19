@@ -73,6 +73,18 @@
     <Filter Include="OAuth2Cfg">
       <UniqueIdentifier>{2158ab53-606f-4a01-8882-091f898cac07}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ContentViewer\HtmlWnd">
+      <UniqueIdentifier>{fd4b4c7b-6987-4c99-bc3a-70d8603c42b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ContentViewer\WebView">
+      <UniqueIdentifier>{9d132ce6-9ee8-4cdf-9347-e3ca08227a06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ContentViewer\ExtRes">
+      <UniqueIdentifier>{480bc3d8-2aa5-45ef-b70c-2b8f041f7ce2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ContentViewer\UrlScheme">
+      <UniqueIdentifier>{6afee929-d17a-4deb-a7e5-32dd10553b88}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Resource.h">
@@ -222,41 +234,17 @@
     <ClInclude Include="ContentViewer\ContentViewer.h">
       <Filter>ContentViewer</Filter>
     </ClInclude>
-    <ClInclude Include="ContentViewer\HtmlContentViewer.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\WebContentViewer.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
     <ClInclude Include="..\wxWidgetsX\fs_data.h">
       <Filter>Header Files\wxWidgetsX</Filter>
     </ClInclude>
     <ClInclude Include="SysHelper.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ContentViewer\UrlSchemeHandler_Cid.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\HtmlViewWindow.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\WebViewHandler_Cid.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\WebViewHandler_Null.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\UrlSchemeHandler_Inet.h">
-      <Filter>ContentViewer</Filter>
-    </ClInclude>
     <ClInclude Include="..\wxWidgetsX\stream_adapter.h">
       <Filter>Header Files\wxWidgetsX</Filter>
     </ClInclude>
     <ClInclude Include="..\..\CppLib\LisCommon\ThreadTaskMgr.h">
       <Filter>Header Files\_Lib_</Filter>
-    </ClInclude>
-    <ClInclude Include="ContentViewer\ExtResMgr.h">
-      <Filter>ContentViewer</Filter>
     </ClInclude>
     <ClInclude Include="..\CoreAppLib\AppDef.h">
       <Filter>Header Files\CoreAppLib</Filter>
@@ -377,6 +365,42 @@
     </ClInclude>
     <ClInclude Include="..\CoreAppLib\MailSyncMgr.h">
       <Filter>Header Files\CoreAppLib</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\HtmlWnd\HtmlContentViewer.h">
+      <Filter>ContentViewer\HtmlWnd</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\HtmlWnd\HtmlViewWindow.h">
+      <Filter>ContentViewer\HtmlWnd</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\WebView\WebContentViewer.h">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\WebView\WebViewHandler_Cid.h">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\WebView\WebViewHandler_Inet.h">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\WebView\WebViewHandler_Null.h">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\ExtRes\ExtResProvider.h">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\ExtRes\ExtResHelper.h">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\ExtRes\ExtResMgr.h">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\UrlScheme\UrlSchemeHandler_Cid.h">
+      <Filter>ContentViewer\UrlScheme</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\UrlScheme\UrlSchemeHandler_Inet.h">
+      <Filter>ContentViewer\UrlScheme</Filter>
+    </ClInclude>
+    <ClInclude Include="ContentViewer\UrlScheme\UrlSchemeDef.h">
+      <Filter>ContentViewer\UrlScheme</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -567,38 +591,14 @@
     <ClCompile Include="..\CoreMailLib\MimeNodeRead.cpp">
       <Filter>Source Files\CoreMailLib</Filter>
     </ClCompile>
-    <ClCompile Include="ContentViewer\HtmlContentViewer.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\WebContentViewer.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
     <ClCompile Include="..\wxWidgetsX\fs_data.cpp">
       <Filter>Source Files\wxWidgetsX</Filter>
     </ClCompile>
     <ClCompile Include="SysHelper.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ContentViewer\UrlSchemeHandler_Cid.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\HtmlViewWindow.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\WebViewHandler_Cid.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\WebViewHandler_Null.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\UrlSchemeHandler_Inet.cpp">
-      <Filter>ContentViewer</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\CppLib\LisCommon\ThreadTaskMgr.cpp">
       <Filter>Source Files\_Lib_</Filter>
-    </ClCompile>
-    <ClCompile Include="ContentViewer\ExtResMgr.cpp">
-      <Filter>ContentViewer</Filter>
     </ClCompile>
     <ClCompile Include="..\CoreNetLib\SmtpClient.cpp">
       <Filter>Source Files\CoreNetLib</Filter>
@@ -698,6 +698,39 @@
     </ClCompile>
     <ClCompile Include="..\CoreAppLib\MailSyncMgr.cpp">
       <Filter>Source Files\CoreAppLib</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\HtmlWnd\HtmlContentViewer.cpp">
+      <Filter>ContentViewer\HtmlWnd</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\HtmlWnd\HtmlViewWindow.cpp">
+      <Filter>ContentViewer\HtmlWnd</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\WebView\WebContentViewer.cpp">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\WebView\WebViewHandler_Cid.cpp">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\WebView\WebViewHandler_Inet.cpp">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\WebView\WebViewHandler_Null.cpp">
+      <Filter>ContentViewer\WebView</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\ExtRes\ExtResProvider.cpp">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\ExtRes\ExtResHelper.cpp">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\ExtRes\ExtResMgr.cpp">
+      <Filter>ContentViewer\ExtRes</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\UrlScheme\UrlSchemeHandler_Cid.cpp">
+      <Filter>ContentViewer\UrlScheme</Filter>
+    </ClCompile>
+    <ClCompile Include="ContentViewer\UrlScheme\UrlSchemeHandler_Inet.cpp">
+      <Filter>ContentViewer\UrlScheme</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

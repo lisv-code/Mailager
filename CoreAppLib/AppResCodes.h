@@ -37,14 +37,14 @@
 // File system errors group definition
 #define ErrResGrp_FileSys -1000
 constexpr int ResCode_OfFileSys(long long code) {
-	return code >= 0 ? static_cast<int>(code) : ErrResGrp_FileSys - static_cast<int>(code); }
+	return code >= 0 ? static_cast<int>(code) : ErrResGrp_FileSys + static_cast<int>(code); }
 
 // Network library errors group definition
 #define ErrResGrp_NetLib -2000
-constexpr int ResCode_OfNetLib(int code) { return code >= 0 ? code : ErrResGrp_NetLib - code; }
+constexpr int ResCode_OfNetLib(int code) { return code >= 0 ? code : ErrResGrp_NetLib + code; }
 
 // Mail library errors group definition
 #define ErrResGrp_MailLib -3000
-constexpr int ResCode_OfMailLib(int code) { return code >= 0 ? code : ErrResGrp_MailLib - code; }
+constexpr int ResCode_OfMailLib(int code) { return code >= 0 ? code : ErrResGrp_MailLib + code; }
 
 #endif // _MAILAGER_APP_RES_CODES_H_

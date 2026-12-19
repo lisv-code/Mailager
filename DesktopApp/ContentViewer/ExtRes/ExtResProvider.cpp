@@ -1,70 +1,38 @@
-#include "ExtResMgr.h"
-#include <cstring>
-#include "../../CoreAppLib/AppResCodes.h"
-#include "../../CoreNetLib/NetClient.h"
+#include "ExtResProvider.h"
+#include "../../../CoreAppLib/AppResCodes.h"
+#include "../../../CoreNetLib/NetClient.h"
 
-#define Log_Scope "ExtResMgr"
+#define Log_Scope "ExtResPrv"
 
-namespace ExtResMgr_Imp
+namespace ExtResProvider_Imp
 {
-	const char *SpaceCharsStr = " \t\n\r\f\v";
-	const size_t SpaceCharsLen = std::strlen(SpaceCharsStr);
-
 	const int TaskWaitFinishMs = 20000; // 20 seconds
 	const int DownloadAttemptDelayMs = 6000;
 
 	const int TransferTimeoutMs = 16000; // 16 seconds
 }
-using namespace ExtResMgr_Imp;
+using namespace ExtResProvider_Imp;
 using namespace LisLog;
 
-static ExtResMgr* ExtResMgr_Singleton = nullptr; // Global singleton
+static ExtResProvider* ExtResProvider_Singleton = nullptr; // Global singleton
 
-ExtResMgr::ExtResMgr() : taskMgr(true) { }
+ExtResProvider::ExtResProvider() : taskMgr(true) { }
 
-ExtResMgr::~ExtResMgr()
+ExtResProvider::~ExtResProvider()
 {
 	for (auto& item : extResItems) { delete item.second; }
 }
 
-ExtResMgr* ExtResMgr::GetInstance()
+ExtResProvider* ExtResProvider::GetInstance()
 {
-	if (!ExtResMgr_Singleton) ExtResMgr_Singleton = new ExtResMgr;
-	return ExtResMgr_Singleton;
+	if (!ExtResProvider_Singleton) ExtResProvider_Singleton = new ExtResProvider;
+	return ExtResProvider_Singleton;
 }
 
-std::string ExtResMgr::SanitizeUrl(const char* url)
-{
-	if (!url) return std::string();
-
-	std::string str;
-	str.reserve(std::strlen(url));
-	size_t src_pos = 0;
-	bool is_start_check = true, is_prev_dot = false;
-	unsigned char chr;
-	while (chr = url[src_pos++]) {
-		if (is_start_check) { // Skip non-ASCII-alpha characters
-			if ((chr >= 'A' && chr <= 'Z') || (chr >= 'a' && chr <= 'z'))
-				is_start_check = false;
-			else continue;
-		} else { // Skip whitespaces and collapse consecutive dots (".." or ". .") into a single "."
-			if (std::memchr(SpaceCharsStr, chr, SpaceCharsLen))
-				continue;
-			if ('.' == chr) {
-				if (is_prev_dot) continue;
-				is_prev_dot = true;
-			} else is_prev_dot = false;
-		}
-		str.push_back(chr);
-	}
-
-	return str;
-}
-
-bool ExtResMgr::StartDownload(const char* url)
+bool ExtResProvider::StartDownload(const char* url)
 {
 	auto res_item = GetResItem(url, true); // If not exists yet, is created now
-	if (!res_item) return false; // Unlikely to happen, but potential failure if memory not enough
+	if (!res_item) return false; // Unlikely to happen, but potential failure if lack of free memory
 	if (res_item->IsDataAvailable()) return true; // Looks like it's already downloaded
 
 	auto task_status = taskMgr.GetTaskStatus(url);
@@ -79,9 +47,9 @@ bool ExtResMgr::StartDownload(const char* url)
 		}
 	}
 	if (is_start_needed) {
-		auto proc = std::bind(&ExtResMgr::ResourceDownloadProc, std::placeholders::_1, std::placeholders::_2);
-		auto data = new ResourceDownloadProcPrm{ this, url };
-		auto result = taskMgr.StartTask(url, proc, data);
+		auto proc = std::bind(&ExtResProvider::ResourceDownloadProc, std::placeholders::_1, std::placeholders::_2);
+		auto data = new ResourceDownloadProcPrm{ this, url }; // Destroyed by the caller
+		auto result = taskMgr.StartTask(url, proc, data, GetTaskFinCallback());
 		if (result)
 			logger->LogFmt(llInfo, Log_Scope " download: %s", url);
 		else
@@ -93,23 +61,23 @@ bool ExtResMgr::StartDownload(const char* url)
 	return false;
 }
 
-bool ExtResMgr::GetResourceData(const char* url, std::istream** data, bool peek_cache_only)
+bool ExtResProvider::GetResourceData(const char* url, std::istream** data, DataGetType get_type)
 {
-	auto res_item = GetResItem(url, true);
-	if (!res_item->IsDataAvailable() && !peek_cache_only) {
-		if (StartDownload(url)) {
-			taskMgr.WaitTask(url, TaskWaitFinishMs); // TODO: ? if wait failed, stop the task
+	auto res_item = GetResItem(url, get_type > dgtPeekCache);
+	if (res_item) {
+		if (!res_item->IsDataAvailable()) {
+			if (dgtStartDownload & get_type) StartDownload(url);
+			if (dgtWaitForResult & get_type) taskMgr.WaitTask(url, TaskWaitFinishMs);
+		}
+		if (res_item->IsDataAvailable()) {
+			if (data) *data = static_cast<std::istream*>(&res_item->Data);
+			return true;
 		}
 	}
-	if (res_item->IsDataAvailable()) {
-		if (data) *data = static_cast<std::istream*>(&res_item->Data);
-		return true;
-	}
-	else
-		return false;
+	return false;
 }
 
-ExtResMgr::ExtResItem* ExtResMgr::GetResItem(const ExtResId& res_id, bool auto_create)
+ExtResProvider::ExtResItem* ExtResProvider::GetResItem(const ExtResId& res_id, bool auto_create)
 {
 	ExtResItem* result = nullptr;
 	const auto it = extResItems.find(res_id);
@@ -125,7 +93,21 @@ ExtResMgr::ExtResItem* ExtResMgr::GetResItem(const ExtResId& res_id, bool auto_c
 	return result;
 }
 
-LisThread::TaskProcResult ExtResMgr::ResourceDownloadProc(
+void ExtResProvider::TaskFinCallback(const LisThread::TaskId task_id, const LisThread::TaskProcResult proc_result)
+{
+	ExtResProvider_EventData_DownloadFinished evt_prm{ task_id.c_str(), proc_result };
+	RaiseEvent(ExtResProvider_EventType::DownloadFinished, evt_prm);
+}
+
+LisThread::TaskFinCallback ExtResProvider::GetTaskFinCallback()
+{
+	if (!taskFinCallbackRef)
+		taskFinCallbackRef = std::bind(&ExtResProvider::TaskFinCallback, this,
+			std::placeholders::_1, std::placeholders::_2);
+	return taskFinCallbackRef;
+}
+
+LisThread::TaskProcResult ExtResProvider::ResourceDownloadProc(
 	LisThread::TaskProcCtrl* proc_ctrl, LisThread::TaskWorkData work_data)
 {
 	auto prm = static_cast<ResourceDownloadProcPrm*>(work_data);

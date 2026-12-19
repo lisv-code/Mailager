@@ -6,6 +6,7 @@
 
 #define _AsErrorCode *(-1)
 #define IsCurlError(res_code) ((res_code < 0) && (res_code > (CURL_LAST _AsErrorCode)))
+#define AsCurlCode(res_code) ((CURLcode)(res_code >= 0 ? res_code : res_code *(-1)))
 namespace NetResCodes_Client
 {
 	extern int Error_1st_Value = CURL_LAST _AsErrorCode;
@@ -214,7 +215,7 @@ int NetClient::Recv(TDataDest dest)
 	if (result != ResCode_Ok) {
 		if (IsCurlError(result))
 			logger->LogFmt(llError,
-				Log_Scope " Recv failed: %i, %s", result, curl_easy_strerror((CURLcode)result));
+				Log_Scope " Recv failed: %i, %s", result, curl_easy_strerror(AsCurlCode(result)));
 		logger->LogFmt(llError,
 			Log_Scope " Recv failed: %i.", result);
 		return result;
@@ -295,7 +296,7 @@ static int net_client_data_write(NetClient::TDataDest dest, char* data, size_t s
 	switch (dest.Type) {
 	case NetClient::DataDestType::ddtCallback:
 		if (0 != dest.Func.Ref(data, size, dest.Func.Param)) {
-			if (logger) logger->LogTxt(llWarn, Log_Scope " _data_write stopped: callback interruption.");
+			if (logger) logger->LogTxt(llDebug, Log_Scope " _data_write stopped: callback interruption.");
 			return Error_DataWrite_InterruptedByCaller;
 		}
 		break;
